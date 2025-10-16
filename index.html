@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .bmi-container {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 300px;
+        }
+        input, select {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="bmi-container">
+        <h2>BMI Calculator</h2>
+
+        <input type="number" id="weight" placeholder="Enter your weight in kg">
+
+        <select id="heightUnit" onchange="toggleHeightInputs()">
+            <option value="cm">Height in cm</option>
+            <option value="ft">Height in feet/inches</option>
+        </select>
+
+        <div id="cmInput">
+            <input type="number" id="heightCm" placeholder="Enter your height in cm">
+        </div>
+
+        <div id="ftInput" style="display: none;">
+            <input type="number" id="heightFt" placeholder="Feet">
+            <input type="number" id="heightIn" placeholder="Inches">
+        </div>
+
+        <button onclick="calculateBMI()">Calculate</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function toggleHeightInputs() {
+            const unit = document.getElementById("heightUnit").value;
+            if (unit === "cm") {
+                document.getElementById("cmInput").style.display = "block";
+                document.getElementById("ftInput").style.display = "none";
+            } else {
+                document.getElementById("cmInput").style.display = "none";
+                document.getElementById("ftInput").style.display = "block";
+            }
+        }
+
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById("weight").value);
+            let unit = document.getElementById("heightUnit").value;
+            let heightInMeters = 0;
+
+            if (!weight) {
+                alert("Please enter your weight!");
+                return;
+            }
+
+            if (unit === "cm") {
+                let heightCm = parseFloat(document.getElementById("heightCm").value);
+                if (!heightCm) {
+                    alert("Please enter your height in cm!");
+                    return;
+                }
+                heightInMeters = heightCm / 100;
+            } else {
+                let heightFt = parseFloat(document.getElementById("heightFt").value);
+                let heightIn = parseFloat(document.getElementById("heightIn").value) || 0;
+
+                if (!heightFt && !heightIn) {
+                    alert("Please enter your height in feet/inches!");
+                    return;
+                }
+
+                let totalInches = (heightFt * 12) + heightIn;
+                heightInMeters = totalInches * 0.0254; // convert inches to meters
+            }
+
+            let bmi = (weight / (heightInMeters * heightInMeters)).toFixed(2);
+            let category = "";
+            let color = "";
+
+            if (bmi < 18.5) {
+                category = "Underweight";
+                color = "orange";
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                category = "Normal weight";
+                color = "green";
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = "Overweight";
+                color = "darkorange";
+            } else {
+                category = "Obese";
+                color = "red";
+            }
+
+            document.getElementById("result").innerHTML = 
+                `Your BMI is <b style="color:${color}">${bmi}</b> (${category})`;
+        }
+    </script>
+</body>
+</html>
